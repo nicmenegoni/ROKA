@@ -142,24 +142,24 @@ for i=1:nplane
                     PTSAB(4,3)=NaN;
                 end
                 
-                %--Distances between the points
-                d_pp13AB = dist2points(PTSAB(1,:), PTSAB(3,:));
-                d_pp14AB = dist2points(PTSAB(1,:), PTSAB(4,:));
-                d_pp23AB = dist2points(PTSAB(2,:), PTSAB(3,:));
-                d_pp24AB = dist2points(PTSAB(2,:), PTSAB(4,:));
-                
                 % Erase similar point (save only 1 point for two or more
                 % similar points)
-                if (d_pp13AB<0.005 || d_pp23AB<0.005)
+                if ~isnan(PTSAB(1,1)) && ~isnan(PTSAB(2,1))
                     PTSAB(3,1)=NaN;
                     PTSAB(3,2)=NaN;
                     PTSAB(3,3)=NaN;
-                    
-                end
-                if (d_pp14AB<0.005 || d_pp24AB<0.005)
                     PTSAB(4,1)=NaN;
                     PTSAB(4,2)=NaN;
                     PTSAB(4,3)=NaN;
+                    
+                end
+                if ~isnan(PTSAB(3,1)) && ~isnan(PTSAB(4,1))
+                    PTSAB(1,1)=NaN;
+                    PTSAB(1,2)=NaN;
+                    PTSAB(1,3)=NaN;
+                    PTSAB(2,1)=NaN;
+                    PTSAB(2,2)=NaN;
+                    PTSAB(2,3)=NaN;
                     
                 end
                 
