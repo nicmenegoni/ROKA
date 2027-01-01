@@ -13,6 +13,9 @@ function expAnalysis(pathname,Fracdata,Fracset,Int_data,CDM,CIM,PC,PCcritic,usel
 %Modified 2020/11/03--> the crtical value are expressed in percentual
 %respect to the max disconinuity trace
 %Removed the Set folder dutring the saving
+%Modified 2027/01/01--> radius, center and normal of the discontinuities are
+%read by column name instead of column position; the name of the point cloud
+%exported on Mac is corrected (Roka_pointcloud.txt)
 
 
 %% FUNCTION CODE
@@ -25,8 +28,8 @@ for i=1:length(Fracdata{:,1}) %export critical plane
     %% export PlanarSliding critical CDM(:,1)
     if CDM(i,1)>0
         theta=0:0.1:2*pi; %Setting the spacing in which coordinate of the discontinuity disc are calculated
-        v=null(Fracdata{i,7:9});% calculate vectors needed to plot the discs
-        points=repmat(Fracdata{i,4:6}',1,size(theta,2))+Fracdata{i,3}*(v(:,1)*cos(theta)+v(:,2)*sin(theta));%calculate points coordinate of the discs
+        v=null([Fracdata.Nx(i),Fracdata.Ny(i),Fracdata.Nz(i)]);% calculate vectors needed to plot the discs
+        points=repmat([Fracdata.Xcenter(i);Fracdata.Ycenter(i);Fracdata.Zcenter(i)],1,size(theta,2))+Fracdata.Radius(i)*(v(:,1)*cos(theta)+v(:,2)*sin(theta));%calculate points coordinate of the discs
         
         % Change name to the coordinate in a better and more resonable name
         X=points(1,:)'; Y=points(2,:)'; Z=points(3,:)';
@@ -76,8 +79,8 @@ for i=1:length(Fracdata{:,1}) %export critical plane
     %% Export Flexural Toppling critical discontintuies (CDM(:,2)
     if CDM(i,2)>0
         theta=0:0.1:2*pi; %Setting the spacing in which coordinate of the discontinuity disc are calculated
-        v=null(Fracdata{i,7:9});% calculate vectors needed to plot the discs
-        points=repmat(Fracdata{i,4:6}',1,size(theta,2))+Fracdata{i,3}*(v(:,1)*cos(theta)+v(:,2)*sin(theta));%calculate points coordinate of the discs
+        v=null([Fracdata.Nx(i),Fracdata.Ny(i),Fracdata.Nz(i)]);% calculate vectors needed to plot the discs
+        points=repmat([Fracdata.Xcenter(i);Fracdata.Ycenter(i);Fracdata.Zcenter(i)],1,size(theta,2))+Fracdata.Radius(i)*(v(:,1)*cos(theta)+v(:,2)*sin(theta));%calculate points coordinate of the discs
         % Change name to the coordinate in a better and more resonable name
         X=points(1,:)'; Y=points(2,:)'; Z=points(3,:)';
         % use DXFLib, Version 0.9.1 (Copyright (c) 2009-2011 Grzegorz Kwiatek)
@@ -248,7 +251,7 @@ overhanging(isnan(overhanging),:)=[];
 if ispc
     fid = fopen(fullfile(pathname,'KinAnalysis\','Roka_pointcloud.txt'),'wt');
 elseif ismac
-    fid = fopen(fullfile(pathname,'KinAnalysis/','ROKA_poincloud.txt'),'wt');
+    fid = fopen(fullfile(pathname,'KinAnalysis/','Roka_pointcloud.txt'),'wt');
 else
     fid = fopen(fullfile(pathname,'Roka_pointcloud.txt'),'wt');
 end
