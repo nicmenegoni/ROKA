@@ -5,7 +5,11 @@ disp('########### ROKA algorithm has been launched ############')% Display a mes
 userSPr=0.1;%radius of the scan-volume and scan-plane
 
 disccutoff=2*userSPr*0.9;%define the cutoff value of the intersection between discontinuities and scan-plane used to perform or not the KA (
-%the default value is 75% of the diameter of the scan-plane
+%the default value is 90% of the diameter of the scan-plane). Please, change it
+%according to the diameter of your scan-plane: if it is 10 m, a value of 10%
+%(i.e., 1 m) can be more appropriate. Please, consider also the size of the
+%analyzed slope and of the discontinuities: those with a diameter smaller than
+%disccutoff are never considered.
 
 uselatlimits=1;% Define if you use the lateral limits or not, and give a value (YES=1 and NO=0)
 
@@ -119,8 +123,8 @@ nCritic = zeros(length(PC(:,1)),5);%for every scan plane calulated at each
 
 CIM=zeros(num_Int,3);%Critical Intersection Matrix (CIM): record the possible
 % mode of failure of the disconuities intersectionas 0 (no failure) or 1
-% (possible failure). First value Wedge Sliding (WS) second Oblique Toppling (OT)
-% third value Direct Toppling (DT)
+% (possible failure). First value Wedge Sliding (WS) second Direct Toppling (DT)
+% third value Oblique Toppling (OT)
 CIMpc=cell(length(PC(:,1)),3);%this variable is neeeded for the parfor 
 % version of the code, becase it record onto the PC points the index of the
 % critical disconinuity for wedge sliding (CIMpc{i,1}) and direct toppling
@@ -332,16 +336,17 @@ for i = 1: nSet
 end
 disp(' ')
 disp('Results of discontinuity intersections')
-disp('N.Int. , N.WS , %WS, N.DT , %DT')
+disp('N.Int. , N.WS , %WS, N.DT , %DT, N.OT , %OT')
 disp([num2str(num_Int),' , ',...
     num2str(sum(CIM(:,1)>0)),' , ',...
     num2str(sum(CIM(:,1)>0)/num_Int*100, '%.2f'),'% , ',...
     num2str(sum(CIM(:,2)>0)),' , ',...
-    num2str(sum(CIM(:,2)>0)/num_Int*100, '%.2f'),'%'])
+    num2str(sum(CIM(:,2)>0)/num_Int*100, '%.2f'),'% , ',...
+    num2str(sum(CIM(:,3)>0)),' , ',...
+    num2str(sum(CIM(:,3)>0)/num_Int*100, '%.2f'),'%'])
 
 
 % END - Audio message
 WarnWave = [sin(1:.6:400), sin(1:.7:400), sin(1:.4:400)];
 Audio = audioplayer(WarnWave, 22050);
 play(Audio);
-
