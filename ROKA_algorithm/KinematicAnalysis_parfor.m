@@ -161,7 +161,7 @@ for i = 1 : num_Int % calculate if discontinuity plane could be a sliding plane
             end
             
         elseif (Plunge(i) > (90 - friction) && strikeslope <= 180 && (Trend(i) < strikeslope || Trend(i)> (strikeslope+180))) || ...
-                (Plunge(i) > (90 - friction) && strikeslope>= 180 || planeslope(1,1)<= 0) && Trend(i)>(strikeslope-180) && Trend(i)<strikeslope)
+                (Plunge(i) > (90 - friction) && strikeslope>= 180 && Trend(i)>(strikeslope-180) && Trend(i)<strikeslope)
             criticInt(i,3)=1;
             nOT=nOT+1;
             
