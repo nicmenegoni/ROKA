@@ -4,9 +4,11 @@ function dxf_print_point(FID,pointno,x,y,z)
 %
 %   Copyright 2011 Grzegorz Kwiatek
 %   $Revision: 1.0.0 $  $Date: 2011.08.25 $%
+%
+%   Modified by Niccolò Menegoni on Jan 1st 2027
 
 try
-  fprintf(FID.fid,'1%1d\n%1.8g\n2%1d\n%1.8g\n3%1d\n%1.8g\n',pointno,x,pointno,y,pointno,z);
+  fprintf(FID.fid,'1%1d\n%.3f\n2%1d\n%.3f\n3%1d\n%.3f\n',pointno,x,pointno,y,pointno,z);
 catch exception
   if FID.fid >= 0
     fclose(FID.fid);
