@@ -72,8 +72,8 @@ for i= 1 : nplane-1
         
         % Uses Hessian form, ie : N.p = d
         % I this case, d can be found as : -N.p0, when N is normalized
-        d1 = dot(n1(i,:), xyz(i,:), 2);
-        d2 = dot(n2(j,:), xyz(j,:), 2);
+        d1 = 0; % distance of plane i from the origin (the origin is the center of disc i)
+        d2 = dot(n2(j,:), xyz(j,:)-xyz(i,:), 2); % distance of plane j from the same origin
         
         % compute dot products
         dot1 = dot(n1(i,:), n1(i,:), 2);
@@ -86,7 +86,7 @@ for i= 1 : nplane-1
         c2= (d2*dot1 - d1*dot12)./det;
         
         % compute line origin and direction
-        p0= c1*n1(i,:) + c2*n2(j,:);
+        p0= c1*n1(i,:) + c2*n2(j,:) + xyz(i,:); % back to the original coordinates
         dp = cross(n1(i,:), n2(j,:), 2);
         % test if planes are parallel
         if abs(cross(n1(i,:), n2(j,:), 2)) < tol
@@ -188,7 +188,7 @@ for i= 1 : nplane-1
                 d_pp24 = dist2points(PTS(2,:), PTS(4,:));
                 
                 % Eliminare i punti 3 e 4 se coindidono con 1 e 2
-                if (d_pp13<0.005 && d_pp24<0.0005)
+                if ~isnan(PTS(1,1)) && ~isnan(PTS(2,1))
                     PTS(3,1)=NaN;
                     PTS(3,2)=NaN;
                     PTS(3,3)=NaN;
@@ -197,13 +197,13 @@ for i= 1 : nplane-1
                     PTS(4,3)=NaN;
                     countedge(i,j)=1;
                 end
-                if (d_pp23<0.0005 && d_pp14<0.0005)
-                    PTS(3,1)=NaN;
-                    PTS(3,2)=NaN;
-                    PTS(3,3)=NaN;
-                    PTS(4,1)=NaN;
-                    PTS(4,2)=NaN;
-                    PTS(4,3)=NaN;
+                if ~isnan(PTS(3,1)) && ~isnan(PTS(4,1))
+                    PTS(1,1)=NaN;
+                    PTS(1,2)=NaN;
+                    PTS(1,3)=NaN;
+                    PTS(2,1)=NaN;
+                    PTS(2,2)=NaN;
+                    PTS(2,3)=NaN;
                     countedge(i,j)=1;
                 end
                 
@@ -254,7 +254,7 @@ for i= 1 : nplane-1
                     if cosBeta<0
                         azimuthDeg_c= 180 + azimuthDeg;
                     else
-                        if cosAlpha>0
+                        if cosAlpha>=0
                             azimuthDeg_c= azimuthDeg;
                         elseif cosAlpha<0
                             azimuthDeg_c= 360+azimuthDeg;
