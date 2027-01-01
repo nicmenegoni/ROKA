@@ -27,10 +27,10 @@ lineAB=zeros(nplane,6);
 for i=1:nplane
     %%Compute intersection between two plane
     tol = 1e-14;% setting the angle cutoff for which pseudo parallel planes (parallel at the CW plane) are not consider.
-    if radius(i)<disccutoff
+    if 2*radius(i)<disccutoff
         
     else
-        if abs(cross(Nxyz(i,:), CWNxyz, 2)) > tol
+        if norm(cross(Nxyz(i,:), CWNxyz, 2)) > tol
             % The 10 rows below  are based onto a code achived from the website
             % tbirdal.blogspot.com and are based onto a function created
             % according the the solution prioposed by Krumm (2010).
@@ -150,19 +150,13 @@ for i=1:nplane
                 
                 % Erase similar point (save only 1 point for two or more
                 % similar points)
-                if (d_pp13AB<0.005 && d_pp24AB<0.0005)
+                if (d_pp13AB<0.005 || d_pp23AB<0.005)
                     PTSAB(3,1)=NaN;
                     PTSAB(3,2)=NaN;
                     PTSAB(3,3)=NaN;
-                    PTSAB(4,1)=NaN;
-                    PTSAB(4,2)=NaN;
-                    PTSAB(4,3)=NaN;
                     
                 end
-                if (d_pp23AB<0.0005 && d_pp14AB<0.0005)
-                    PTSAB(3,1)=NaN;
-                    PTSAB(3,2)=NaN;
-                    PTSAB(3,3)=NaN;
+                if (d_pp14AB<0.005 || d_pp24AB<0.005)
                     PTSAB(4,1)=NaN;
                     PTSAB(4,2)=NaN;
                     PTSAB(4,3)=NaN;
