@@ -155,13 +155,13 @@ for i = 1 : num_Int % calculate if discontinuity plane could be a sliding plane
                 (oppdxlatlimit < oppsxlatlimit && Trend(i) > oppsxlatlimit && Trend(i) > oppdxlatlimit) || ...
                 (oppdxlatlimit < oppsxlatlimit && Trend(i) < oppsxlatlimit && Trend(i) < oppdxlatlimit)
             
-            if Plunge(i) < (90 - planeslope(1,2))
+            if Plunge(i) > (90 - planeslope(1,2))
                 criticInt(i,2)=1;
                 nDT=nDT+1;
             end
             
-        elseif (Plunge(i) < (90 - planeslope(1,2)) && strikeslope <= 180 && planeslope(1,1)<= 180 && (Trend(i) < strikeslope || Trend(i)> (strikeslope+180))) || ...
-                (Plunge(i) < (90 - planeslope(1,2)) && strikeslope>= 180 && (planeslope(1,1)<= 360 || planeslope(1,1)<= 0) && Trend(i)>(strikeslope-180) && Trend(i)<strikeslope)
+        elseif (Plunge(i) > (90 - friction) && strikeslope <= 180 && (Trend(i) < strikeslope || Trend(i)> (strikeslope+180))) || ...
+                (Plunge(i) > (90 - friction) && strikeslope>= 180 || planeslope(1,1)<= 0) && Trend(i)>(strikeslope-180) && Trend(i)<strikeslope)
             criticInt(i,3)=1;
             nOT=nOT+1;
             
