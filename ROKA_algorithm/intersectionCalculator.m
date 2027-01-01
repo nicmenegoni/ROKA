@@ -68,6 +68,8 @@ for i= 1 : nplane-1
     for j= i+1 :nplane
         n1(i,:)=Nxyz(i,:);
         n2(j,:)=Nxyz(j,:);
+        % Intersection of two planes adapted from intersectPlanes (geom3d, David Legland, INRA)
+        % Modified by Niccolò Menegoni on Jan 1st 2027
         tol = 1e-14;
         
         % Uses Hessian form, ie : N.p = d
