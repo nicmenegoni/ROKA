@@ -13,13 +13,14 @@ By taking into account the local orientation of the slope alongside the position
 ## Key Features
 
 - **Local Slope Orientation Analysis**: Computes kinematic susceptibility per point using local normal vectors from 3D point clouds.
-- **Full Discontinuity Evaluation**: Evaluates individual 3D mapped discontinuity discs (Beacher's disc model).
+- **Full Discontinuity Evaluation**: Evaluates individual 3D mapped discontinuity discs (Baecher's disc model).
 - **Real Intersections Feasibility**: Tests real 3D intersections of mapped fracture planes for kinematic failure modes.
 - **Multiple Failure Modes Tested**:
   - Planar Sliding (with or without lateral limits)
   - Flexural Toppling
   - Wedge Sliding
   - Direct Toppling
+  - Oblique Toppling
 - **Vectorized & Parallelized Execution**: Leverages parallel computing for fast spatial calculation.
 - **3D DXF Export**: Automatically generates 3D `.dxf` vector files for critical discontinuity planes and intersections.
 
@@ -37,33 +38,38 @@ To run ROKA, you need:
 
 ## Input Data Formatting
 
-ROKA requires two primary input files placed in the working directory:
+ROKA requires three input files, selected in the dialog windows that open when the code is run:
 
 ### 1. Point Cloud File (`.txt`)
 - **Format**: Space-delimited text file without header rows.
 - **Column Order**: `x y z Nx Ny Nz`
   - `x, y, z`: Point coordinates.
   - `Nx, Ny, Nz`: Components of the normal vector for each point.
-- **Coordinate System Recommendation**: A **local coordinate reference system** is strongly recommended over geographic coordinates (e.g., WGS84/UTM) to reduce digit length and simplify distance calculations.
+- **Coordinate System Recommendation**: A **local coordinate reference system** is recommended to reduce digit length. Projected coordinates in meters (e.g., WGS84/UTM) can also be used.
 
 ### 2. Mapped Discontinuities File (`.xlsx`)
 - **Format**: Excel spreadsheet (`.xlsx`).
 - **Required Columns** (at least 9 headed columns, order-independent):
   - `Dip`: Discontinuity dip angle (degrees).
   - `DipDirection`: Discontinuity dip direction angle (degrees).
-  - `Radius`: Discontinuity radius / Beacher's disc radius (meters).
+  - `Radius`: Discontinuity radius / Baecher's disc radius (meters).
   - `Xcenter`, `Ycenter`, `Zcenter`: 3D coordinates of the discontinuity center.
   - `Nx`, `Ny`, `Nz`: Components of the normal vector to the discontinuity plane.
 
 #### Options to Generate the Discontinuity `.xlsx` File:
 
 - **Method A (Included MATLAB Script)**:
-  Run `dxf_plane_fit.m` (available in the main ROKA folder). This script fits 3D discs from a `.dxf` file containing discontinuity traces mapped on the 3D model and automatically exports the required Excel file.
+  Run `dxf_planefit.m` (available in the `ROKA_algorithm` folder). This script fits 3D discs from a `.dxf` file containing discontinuity traces mapped on the 3D model and automatically exports the required Excel file.
   
 - **Method B (CloudCompare Workflow)**:
   Map discontinuities in CloudCompare (e.g., via *Trace Polyline* or the *Compass* plugin by Thiele et al., 2017), fit planes (`Fit -> Plane`), and export plane info (`Batch Export -> Export plane info`).
-  - *Note on Radius Calculation*: CloudCompare fits rectangular planes rather than discs. To convert rectangular height and length to the required Beacher's disc radius ($r$), apply Pythagoras' theorem:
+  - *Note on Radius Calculation*: CloudCompare fits rectangular planes rather than discs. To convert rectangular height and length to the required Baecher's disc radius ($r$), apply Pythagoras' theorem:
     $$\text{radius} = \frac{\sqrt{\text{length}^2 + \text{height}^2}}{2}$$
+
+### 3. Discontinuity Sets File (`.xlsx`)
+- **Format**: Excel spreadsheet (`.xlsx`), with one row per discontinuity in the same order as the mapped discontinuities file.
+- **Required Column**:
+  - `Set`: Number of the set to which the discontinuity belongs (e.g., `1`, `2`, `3`). Leave the cell empty for random discontinuities.
 
 ---
 
@@ -74,10 +80,10 @@ Before running the analysis, configure the calculation parameters inside the mai
 | Parameter | Type / Unit | Description |
 | :--- | :--- | :--- |
 | `userSPr` | Meters (`m`) | Scan radius size (e.g., `0.15` for 15 cm). |
-| `disccutoff` | Percentual (`%`) | Cutoff value for intersection between discontinuity and scan-plane. Default is 75% of scan-plane diameter. |
+| `disccutoff` | Meters (`m`) | Cutoff value for intersection between discontinuity and scan-plane: traces shorter than this value are not considered. Default is 90% of scan-plane diameter (`2*userSPr*0.9`). Change it according to the scan-plane diameter: if it is 10 m, a value of 10% (i.e., 1 m) can be more appropriate. Consider also the size of the slope and of the discontinuities: those with a diameter smaller than `disccutoff` are never considered. |
 | `latlimits` | Degrees (`°`) | Lateral limits angle for kinematic tests. |
 | `frictionangle` | Degrees (`°`) | Friction angle of discontinuity surfaces. |
-| `uselatlimits` | Binary (`1` / `0`) | Enforce lateral limits (`1` = active, `0` = inactive). |
+| `uselatlimits` | Binary (`1` / `0`) | Enforce lateral limits for planar sliding (`1` = active, `0` = inactive). Flexural and direct toppling always use them. |
 | `export_AllIntersection` | Binary (`1` / `0`) | Export all real discontinuity intersection lines (`1` = yes, `0` = no). |
 
 ---
@@ -85,10 +91,11 @@ Before running the analysis, configure the calculation parameters inside the mai
 ## How to Run
 
 1. Open **MATLAB**.
-2. Set the ROKA root directory as the MATLAB `Current Folder`.
+2. Set the `ROKA_algorithm` folder as the MATLAB `Current Folder`.
 3. Open `ROKAmain.m` in the Editor.
-4. Set input file paths and adjust calculation parameters (`userSPr`, `disccutoff`, `frictionangle`, `latlimits`, etc.).
+4. Adjust calculation parameters (`userSPr`, `disccutoff`, `frictionangle`, `latlimits`, etc.).
 5. Execute the analysis by typing `ROKAmain` in the Command Window or clicking **Run** in the Editor toolbar.
+6. Select the input files in the dialog windows, in this order: mapped discontinuities (`.xlsx`), discontinuity sets (`.xlsx`), point cloud (`.txt`).
 
 ---
 
@@ -97,15 +104,16 @@ Before running the analysis, configure the calculation parameters inside the mai
 All results are automatically saved in a directory named `KinAnalysis/` created within the input data path.
 
 ### 1. Evaluated Point Cloud (`.txt`)
-An exported space-delimited, headed text file reporting the following columns per point:
+An exported space-delimited, headed text file (`Roka_pointcloud.txt`) reporting the following columns per point:
 ```
-X Y Z DipDir Dip AllDisc_Inters AllInt_inters PlanarSliding FlexuralToppling WedgeSliding DirectToppling
+X Y Z DipDir Dip Overhanging AllDisc_inters AllInt_inters PlanarSliding FlexuralToppling WedgeSliding DirectToppling ObliqueToppling
 ```
 - `X Y Z`: Point coordinates.
-- `DipDir Dip`: Local slope dip direction and dip angle.
-- `AllDisc_Inters`: Number of discontinuity planes intersecting the scan neighborhood.
+- `DipDir Dip`: Local slope dip direction and dip angle (negative dip where the slope is overhanging).
+- `Overhanging`: `1` where the slope is overhanging, `0` elsewhere. Overhanging points are analyzed as vertical slopes.
+- `AllDisc_inters`: Number of discontinuity planes intersecting the scan neighborhood.
 - `AllInt_inters`: Number of discontinuity intersections intersecting the scan neighborhood.
-- `PlanarSliding`, `FlexuralToppling`, `WedgeSliding`, `DirectToppling`: Maximum local critical kinematic value among intersecting discontinuities for each failure mode.
+- `PlanarSliding`, `FlexuralToppling`, `WedgeSliding`, `DirectToppling`, `ObliqueToppling`: Maximum local critical kinematic value among intersecting discontinuities for each failure mode.
 
 ### 2. Critical 3D Files (`.dxf`)
 3D vector `.dxf` files representing critical discontinuity planes and intersections are stored in dedicated subfolders by failure mode:
@@ -114,9 +122,9 @@ X Y Z DipDir Dip AllDisc_Inters AllInt_inters PlanarSliding FlexuralToppling Wed
   - Naming scheme: `{CriticalValue}_CriticDisc_{DiscIndex}.dxf`
   - *Example*: `100_CriticDisc_1.dxf` (Critical value: 100, Discontinuity plane index: 1).
 
-- **Discontinuity Intersections Path Example**: `KinAnalysis/Inters/DirectToppling/`
-  - Naming scheme: `{CriticalValue}_Inters_{IntersIndex}_Discs_{DiscIndex1}_{DiscIndex2}.dxf`
-  - *Example*: `75_Inters_1_Discs_1_5.dxf` (Critical value: 75, Intersection index: 1 formed by discontinuity planes 1 and 5).
+- **Discontinuity Intersections Path Example**: `KinAnalysis/Inters/DirectTopplingLatLimits/`
+  - Naming scheme: `{CriticalValue}_Inters_{IntersIndex}_Discs{DiscIndex1}_{DiscIndex2}.dxf`
+  - *Example*: `075_Inters_1_Discs1_5.dxf` (Critical value: 75, Intersection index: 1 formed by discontinuity planes 1 and 5).
 
 ---
 
@@ -124,8 +132,19 @@ X Y Z DipDir Dip AllDisc_Inters AllInt_inters PlanarSliding FlexuralToppling Wed
 
 If you use ROKA in your research, please cite the following paper:
 
-> **Menegoni, N., Giordan, D., & Perotti, C. (2021).** ROKA: ROck slope Kinematic Analysis algorithm. *Applied Sciences*, 11(4), 1698.  
+> **Menegoni, N., Giordan, D., & Perotti, C. (2021).** An Open-Source Algorithm for 3D ROck Slope Kinematic Analysis (ROKA). *Applied Sciences*, 11(4), 1698.  
 > DOI: [10.3390/app11041698](https://doi.org/10.3390/app11041698)
+
+---
+
+## License
+
+ROKA is distributed under the GNU General Public License v3.0 (GPL-3.0). See `LICENSE`.
+
+The `ROKA_algorithm` folder includes third-party code:
+
+- **DXFLib** by Grzegorz Kwiatek, used for the DXF export. License in `DXFLib_v0_license.txt`.
+- **geom3d** by David Legland (INRA), used for line, plane and sphere intersections. License in `geom3d_license.txt`.
 
 ---
 
