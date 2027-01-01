@@ -18,7 +18,7 @@ elseif cosAlpha > 0 && cosBeta == 0
     dipdir = 90;
 elseif cosAlpha == 0 && cosBeta > 0
     dipdir = 0;
-elseif cosAlpha == 0 && cosBeta== 0
+elseif cosAlpha == 0 && cosBeta < 0
     dipdir= 180;
 elseif cosAlpha < 0 && cosBeta == 0
     dipdir = 270;
