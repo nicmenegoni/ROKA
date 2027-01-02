@@ -1,7 +1,7 @@
 # ROKA - ROck slope Kinematic Analysis
 
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2018b%2B-e16737.svg)](https://www.mathworks.com/products/matlab.html)
-[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![DOI](https://img.shields.io/badge/DOI-10.3390%2Fapp11041698-orange.svg)](https://doi.org/10.3390/app11041698)
 
 **ROKA** (ROck slope Kinematic Analysis) is a MATLAB-based algorithm designed to perform ad-hoc 3D kinematic stability analyses for rock slopes and cliffs using 3D point clouds and 3D fracture/discontinuity data.
@@ -139,7 +139,7 @@ If you use ROKA in your research, please cite the following paper:
 
 ## License
 
-ROKA is distributed under the GNU General Public License v3.0 (GPL-3.0). See `LICENSE`.
+ROKA is distributed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). See `LICENSE`.
 
 The `ROKA_algorithm` folder includes third-party code:
 
