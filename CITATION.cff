@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use ROKA, please cite both the software and the article below."
+title: "ROKA: ROck slope Kinematic Analysis"
+version: 1.2.0
+date-released: 2027-01-02
+license: GPL-3.0-or-later
+repository-code: "https://github.com/nicmenegoni/ROKA"
+type: software
+authors:
+  - family-names: Menegoni
+    given-names: Niccolò
+    affiliation: "Department of Earth and Environmental Sciences, University of Pavia"
+  - family-names: Giordan
+    given-names: Daniele
+    affiliation: "CNR-IRPI"
+  - family-names: Perotti
+    given-names: Cesare
+    affiliation: "University of Pavia"
+keywords:
+  - rock slope stability
+  - kinematic analysis
+  - rock discontinuities
+  - digital outcrop model
+  - MATLAB
+abstract: >-
+  MATLAB code for point-by-point kinematic analysis of rock slopes on
+  Digital Outcrop Model point clouds. At each point ROKA uses the local
+  orientation of the slope and only the mapped discontinuities, and the
+  intersections between them, that cross the slope there. It tests planar
+  sliding, flexural toppling, wedge sliding, direct toppling and oblique
+  toppling.
+references:
+  - type: article
+    authors:
+      - family-names: Menegoni
+        given-names: Niccolò
+      - family-names: Giordan
+        given-names: Daniele
+      - family-names: Perotti
+        given-names: Cesare
+    title: "An Open-Source Algorithm for 3D ROck Slope Kinematic Analysis (ROKA)"
+    journal: "Applied Sciences"
+    volume: 11
+    issue: 4
+    start: 1698
+    year: 2021
+    doi: 10.3390/app11041698
